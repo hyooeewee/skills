@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 * Issue tracker：问题存放的位置（默认为 GitHub；本地 Markdown 也开箱即支持）
 * Triage labels：用于五个标准分流角色的字符串
-* 领域文档：`CONTEXT.md` 和 ADRs 存放的位置，以及阅读它们的消费规则
+* **领域文档**：`GLOSSARY.md` 和 ADR 所在的位置，以及读取它们的消费者规则
 
 这是一个提示驱动的技能，不是确定性脚本。先探索，展示发现，与用户确认，然后写入。
 
@@ -23,18 +23,18 @@ disable-model-invocation: true
 
 * `git remote -v` 和 `.git/config`：这是 GitHub 仓库吗？是哪一个？
 * 仓库根目录下的 `AGENTS.md` 和 `CLAUDE.md`：两者是否存在？其中是否已经有 `## Agent skills` 部分？
-* 仓库根目录下的 `CONTEXT.md` 和 `CONTEXT-MAP.md`
+* 仓库根目录下的 `GLOSSARY.md` 和 `GLOSSARY-MAP.md`，以及旧版的 `CONTEXT.md` / `CONTEXT-MAP.md`。如果存在旧版文件，提议用 `git mv` 将其重命名为 `GLOSSARY` 名称，并在 `docs/agents/domain.md` 中重写这些名称。
 * `docs/adr/` 以及任何 `src/*/docs/adr/` 目录
 * `docs/agents/`：此技能的先前输出是否已经存在？
 * `.scratch/`：表明已经使用本地 Markdown issue 跟踪器约定的迹象
 * 是否安装了 `triage` 技能？（与此技能并列的 `triage` 技能文件夹，或你的可用技能中的 `triage`。）这决定了 B 部分是否要运行。
-* Monorepo 信号：`pnpm-workspace.yaml`、`package.json` 中的 `workspaces` 字段，或一个包含自身 `src/` 的已填充 `packages/*`。这些仅存在于真正的大型多包仓库中；其缺失意味着单上下文，这几乎是每个仓库。
+* [有界上下文](https://martinfowler.com/bliki/BoundedContext.html)，即 DDD 意义上的有界上下文。几乎每个仓库只有一个。
 
 ### 2. 展示发现并询问
 
 概述现有的内容以及缺失的内容。然后按顺序处理各部分。一次一个部分，一个答案，接着下一个。
 
-每个部分都以推荐答案开头，以便用户能用一句话接受。只有当选择确实有分支时才给出单行解释；当探索已经确定答案时，完全跳过该部分（未安装 `triage` 时跳过 B 部分，没有 monorepo 时跳过 C 部分）。
+每个部分都以推荐答案开头，这样用户只需一个词就能接受。仅当选择真正存在分支时才给出单行解释；如果探索阶段已经确定，则完全跳过该部分（未安装 `triage` 时跳过 B 部分，只有一个有界上下文时跳过 C 部分）。
 
 **部分 A：Issue tracker。**
 
@@ -49,6 +49,8 @@ disable-model-invocation: true
 
 将选择记录在 `docs/agents/issue-tracker.md` 中。GitHub 和 GitLab 模板携带一个 "PRs 作为请求面" 标志，默认为 **off**。保持关闭状态，不要将其开启：想要在分流队列中有外部 PR 的用户可以在文件中稍后翻转该标志。
 
+GitHub 或 GitLab 跟踪器需要一个可访问的仓库。当用户选择其中一个但没有 `git remote` 指向该主机时，向他们获取仓库 URL 并配置好（如需要先 `git init`，再 `git remote add origin <url>`），然后再继续。当 `gh repo view` / `glab repo view` 能从当前目录打印出项目信息时完成；如果不能，停下来告诉用户缺少什么。
+
 部分 B：Triage label vocabulary。如果未安装 `triage` 技能（探索已告诉你），则完全跳过此部分，因为未安装的技能不需要标签。
 
 如果已安装，只问一个问题：
@@ -57,9 +59,9 @@ disable-model-invocation: true
 
 默认值是五个标准角色，每个标签字符串等于其名称：`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。在 **yes** 时，按原样写入它们。只有当用户说“不”时（通常是因为他们的跟踪器已经使用了其他名称，例如 `needs-triage` 对应 `bug:triage`），才收集覆盖项，以便 `triage` 应用现有标签而不是创建重复项。
 
-部分 C：Domain docs。默认为 **single-context**（仓库根目录下有一个 `CONTEXT.md` + `docs/adr/`）。这几乎适合所有仓库；无需询问即可写入。
+**C 部分：领域文档。** 默认为 **单上下文**（仓库根目录下一个 `GLOSSARY.md` + `docs/adr/`）。这适用于几乎所有仓库；无需询问直接写入。
 
-仅当探索发现 monorepo 信号时，才提供 **multi-context**（一个根 `CONTEXT-MAP.md` 指向每个上下文的 `CONTEXT.md` 文件）。然后确认他们想要哪种布局。
+仅当探索发现多个有界上下文时，才提供 **多上下文**（根目录下一个 `GLOSSARY-MAP.md` 指向各上下文的 `GLOSSARY.md` 文件）。然后确认他们想要哪种布局。
 
 ### 3. 确认并编辑
 
@@ -100,7 +102,11 @@ disable-model-invocation: true
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
 
+在 GitLab 上，将 `### Issue tracker` 概要结尾加上："使用 `pr` 技能编写合并请求（MR）描述。"
+
 仅在 `triage` 已安装且 B 部分运行时，才包含 `### Triage labels` 子块并写入 `docs/agents/triage-labels.md`。否则两者都省略。
+
+当 B 部分在 GitHub 或 GitLab 上运行时，为跟踪器中缺少的每个已配置标签创建标签（`gh label create` / `glab label create`）。
 
 然后使用此技能文件夹中的种子模板作为起点写入文档文件：
 
@@ -114,4 +120,4 @@ disable-model-invocation: true
 
 ### 5. 完成
 
-告诉用户设置已完成，哪些工程技能现在将读取这些文件。提到他们稍后可以直接编辑 `docs/agents/*.md`；只有当他们想切换 issue 跟踪器或从头开始时，才需要重新运行此技能。
+告知用户设置已完成。提醒他们稍后可以直接编辑 `docs/agents/*.md`；只有当他们想切换 issue 跟踪器或从头开始时，才需要重新运行此技能。
