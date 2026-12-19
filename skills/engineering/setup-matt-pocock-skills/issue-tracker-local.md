@@ -27,4 +27,4 @@
 * **Blocking**：顶部附近的 `Blocked by: NN, NN` 行。当某个工单列出的所有文件均为 `resolved` 时，该工单解除阻塞。
 * **Frontier**：扫描 `.scratch/<effort>/issues/`，查找打开、未阻塞且未被认领的文件；编号最小者优先。
 * **Claim**：在任何工作之前，将 `Status: claimed` 设置好并保存。
-* **Resolve**：在 `## Answer` 标题下追加答案，将 `Status: resolved` 设置好，然后在 `map.md` 中向 map 的 Decisions-so-far 追加一个上下文指针（gist + link）。
+* **解决**：在 `## Answer` 标题下追加答案，设置 `Status: resolved`，然后在 `map.md` 的 `## Decisions so far` 标题下添加上下文指针（要点 + 链接）。
