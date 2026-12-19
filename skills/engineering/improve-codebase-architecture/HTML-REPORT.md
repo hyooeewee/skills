@@ -39,7 +39,7 @@
 
 ## 候选卡片
 
-图表承担了主要表达。文字描述要精简、朴素，并直接使用（来自 `/codebase-design` 技能的）词汇表中的术语，不加任何渲染。
+图表承担主要说明责任。文字简洁朴素，直接使用术语表中的术语（来自 `codebase-design` 技能），不加修饰。
 
 每个候选方案是一个 `<article>`：
 
@@ -105,7 +105,7 @@ Before: a tree of function calls rendered as nested boxes. After: the same tree 
 
 ## 语气
 
-简单的英语，简洁，但建筑名词和动词直接来自 `/codebase-design` 技能。简洁不是偏离风格的借口。
+用词朴实简练，但架构名词和动词直接来自 `codebase-design` 技能。简练不是偏离术语的借口。
 
 **准确使用：** module、interface、implementation、depth、deep、shallow、seam、adapter、leverage、locality。
 
@@ -120,4 +120,4 @@ Before: a tree of function calls rendered as nested boxes. After: the same tree 
 
 **收益列表项**使用词汇表中的术语命名收益：'locality: bugs concentrate in one module'，'leverage: one interface, N call sites'，'interface shrinks; implementation absorbs the wrappers'。不要写 'easier to maintain' 或 'cleaner code'，因为这些术语不在词汇表中，也不配占据一席之地。
 
-不要含混不清，不要废话连篇，不要写“it's worth noting that…”。如果一个句子能变成列表项，就把它变成列表项。如果一个列表项可以删掉，就删掉。如果一个词不在 `/codebase-design` 词汇表中，先去找一个词汇表中的词，而不要发明新词。
+不模棱两可，不废话铺垫，不说「值得注意的是……」之类。能用列表项的句子就用列表项；能删的列表项就删掉；如果术语不在 `codebase-design` 词汇表里，先找词汇表里的词，再考虑造新词。
